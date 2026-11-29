@@ -135,9 +135,10 @@ PYTHONPATH=src python -m unittest discover -s tests
 
 ## Publishing
 
-The GitHub Actions workflow builds and validates both distribution formats,
-runs the tests, and publishes when a `v*` tag is pushed. The tag must match the
-version in `pyproject.toml` (for example, `v0.1.0`).
+The GitHub Actions workflow runs when changes reach `main`, including after a
+PR merge. It builds and validates both distribution formats and runs the tests
+on each push. It publishes to PyPI only when the version in `pyproject.toml`
+increases from the previous `main` commit; version decreases fail the workflow.
 
 Before the first release:
 
@@ -146,8 +147,8 @@ Before the first release:
    GitHub environment `pypi`.
 2. Create the `pypi` environment in GitHub repository settings and configure
    required reviewers for release approval.
-3. Update the version in `pyproject.toml`, push a matching version tag, and
-   approve the workflow deployment.
+3. Increase the version in `pyproject.toml` in a release PR, merge it to
+   `main`, and approve the workflow deployment.
 
 The workflow uses PyPI Trusted Publishing (OIDC); it does not require a stored
 PyPI API token.
