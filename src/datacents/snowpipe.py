@@ -67,7 +67,7 @@ def _snowpipe_client_factory(**kwargs: Any) -> Any:
         from snowflake.ingest.streaming import StreamingIngestClient
     except ImportError as exc:
         raise RuntimeError(
-            "Snowpipe Streaming is unavailable; install the project dependencies"
+            "Snowpipe Streaming is unavailable; install snowpipe-streaming separately"
         ) from exc
     return StreamingIngestClient.from_table(**kwargs)
 

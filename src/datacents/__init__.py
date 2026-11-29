@@ -9,6 +9,7 @@ from .circle import (
 )
 from .events import DATASETS, EventValidationError, validate_and_flatten_batch
 from .snowpipe import BatchReceipt, SnowpipeConfig, SnowpipeStreamingPublisher
+from .snowflake import SnowflakeConfig, SnowflakePublisher
 
 __all__ = [
     "BatchReceipt",
@@ -21,5 +22,7 @@ __all__ = [
     "EventValidationError",
     "SnowpipeConfig",
     "SnowpipeStreamingPublisher",
+    "SnowflakeConfig",
+    "SnowflakePublisher",
     "validate_and_flatten_batch",
 ]

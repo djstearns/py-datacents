@@ -1,6 +1,6 @@
 # py-datacents
 
-A Python library for Home Assistant integrations that stream privacy-conscious
+A Python library for Home Assistant integrations that publish privacy-conscious
 data-product events to Snowflake and submit contributor USDC payouts through
 Circle developer-controlled wallets.
 
@@ -10,21 +10,20 @@ Circle developer-controlled wallets.
 pip install py-datacents
 ```
 
-## Stream data to Snowflake
+## Publish data to Snowflake
 
-Create a Snowpipe Streaming pipe/table for each dataset and configure Snowflake
-key-pair authentication. Pass the database, schema names, and connection
-properties to the publisher; credentials are not read from source files or
-logged.
+Create a table for each dataset and configure Snowflake Connector
+authentication. Pass the database, schema names, and connection properties to
+the publisher; credentials are not read from source files or logged.
 
 ```python
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from datacents import SnowpipeConfig, SnowpipeStreamingPublisher
+from datacents import SnowflakeConfig, SnowflakePublisher
 
-publisher = SnowpipeStreamingPublisher(
-    SnowpipeConfig(
+publisher = SnowflakePublisher(
+    SnowflakeConfig(
         database="DATACENTS",
         schemas={
             "utilities": "UTILITIES",
@@ -84,9 +83,13 @@ Supported dataset identifiers and maximum batch sizes are:
 | `weather.weather_sensor_readings` | 1000 |
 
 Nested event fields are flattened to the columns described by the data-product
-specifications. Each batch call waits for Snowflake's durable acknowledgement;
-keep the source events until the call succeeds so the caller can decide how to
-recover from a failure or timeout.
+specifications. Each batch is inserted and committed before the call returns;
+keep the source events until it succeeds so the caller can decide how to
+recover from a failure.
+
+`SnowpipeStreamingPublisher` remains available for compatibility, but
+`snowpipe-streaming` is no longer installed by this project. Install it
+separately if you still use that publisher.
 
 ## Submit Circle USDC payouts
 

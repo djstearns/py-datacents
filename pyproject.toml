@@ -13,7 +13,7 @@ requires-python = ">=3.11"
 authors = [
     { name = "Derek Stearns" },
 ]
-keywords = ["home-assistant", "snowflake", "snowpipe-streaming", "circle", "usdc"]
+keywords = ["home-assistant", "snowflake", "circle", "usdc"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -25,7 +25,7 @@ classifiers = [
 ]
 dependencies = [
     "circle-developer-controlled-wallets>=9.6,<10",
-    "snowpipe-streaming>=1.8,<2",
+    "snowflake-connector-python>=3.0,<5",
 ]
 
 [project.urls]
