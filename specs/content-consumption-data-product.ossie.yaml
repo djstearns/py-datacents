@@ -1,0 +1,238 @@
+version: 0.3.0.dev0
+name: content_consumption_data_product
+description: Anonymized media playback and voice-assistant interaction events.
+ai_context:
+  instructions: Use this model for privacy-preserving media and voice-assistant analytics. Do not attempt to recover titles, transcripts, or identities.
+  synonyms:
+    - media consumption
+    - streaming analytics
+    - voice assistant usage
+
+datasets:
+  - name: media_playback_events
+    source: datacents.content.media_playback_events
+    primary_key:
+      - event_id
+    description: Media playback actions and associated playback metadata.
+    ai_context:
+      synonyms:
+        - viewing
+        - listening
+        - playback
+    fields:
+      - name: event_id
+        expression:
+          sql: event_id
+        datatype: String
+      - name: contributor_id
+        expression:
+          sql: contributor_id
+        datatype: String
+      - name: timestamp
+        expression:
+          sql: timestamp
+        datatype: DateTimeTz
+      - name: event_type
+        expression:
+          sql: event_type
+        datatype: String
+      - name: media_type
+        expression:
+          sql: media_type
+        datatype: String
+      - name: platform
+        expression:
+          sql: platform
+        datatype: String
+      - name: genre
+        expression:
+          sql: genre
+        datatype: String
+      - name: content_rating
+        expression:
+          sql: content_rating
+        datatype: String
+      - name: release_decade
+        expression:
+          sql: release_decade
+        datatype: String
+      - name: language
+        expression:
+          sql: language
+        datatype: String
+      - name: duration_seconds
+        expression:
+          sql: duration_seconds
+        datatype: Integer
+      - name: is_live
+        expression:
+          sql: is_live
+        datatype: Boolean
+      - name: playback_duration_seconds
+        expression:
+          sql: playback_duration_seconds
+        datatype: Integer
+      - name: completion_percentage
+        expression:
+          sql: completion_percentage
+        datatype: Float
+      - name: device_type
+        expression:
+          sql: device_type
+        datatype: String
+      - name: audio_quality
+        expression:
+          sql: audio_quality
+        datatype: String
+      - name: video_quality
+        expression:
+          sql: video_quality
+        datatype: String
+      - name: playback_speed
+        expression:
+          sql: playback_speed
+        datatype: Float
+      - name: day_of_week
+        expression:
+          sql: day_of_week
+        datatype: String
+      - name: is_weekend
+        expression:
+          sql: is_weekend
+        datatype: Boolean
+    metrics:
+      - name: event_count
+        expression:
+          sql: COUNT(event_id)
+        datatype: Integer
+      - name: total_playback_seconds
+        expression:
+          sql: SUM(playback_duration_seconds)
+        datatype: Integer
+      - name: average_completion_percentage
+        expression:
+          sql: AVG(completion_percentage)
+        datatype: Float
+      - name: unique_contributor_count
+        expression:
+          sql: COUNT(DISTINCT contributor_id)
+        datatype: Integer
+
+  - name: voice_assistant_interactions
+    source: datacents.content.voice_assistant_interactions
+    primary_key:
+      - event_id
+    description: Categorized voice-assistant interaction outcomes.
+    fields:
+      - name: event_id
+        expression:
+          sql: event_id
+        datatype: String
+      - name: contributor_id
+        expression:
+          sql: contributor_id
+        datatype: String
+      - name: timestamp
+        expression:
+          sql: timestamp
+        datatype: DateTimeTz
+      - name: assistant_type
+        expression:
+          sql: assistant_type
+        datatype: String
+      - name: interaction_type
+        expression:
+          sql: interaction_type
+        datatype: String
+      - name: domain
+        expression:
+          sql: domain
+        datatype: String
+      - name: intent_category
+        expression:
+          sql: intent_category
+        datatype: String
+      - name: success
+        expression:
+          sql: success
+        datatype: Boolean
+      - name: follow_up
+        expression:
+          sql: follow_up
+        datatype: Boolean
+      - name: time_of_day
+        expression:
+          sql: time_of_day
+        datatype: String
+      - name: day_of_week
+        expression:
+          sql: day_of_week
+        datatype: String
+    metrics:
+      - name: interaction_count
+        expression:
+          sql: COUNT(event_id)
+        datatype: Integer
+      - name: successful_interaction_count
+        expression:
+          sql: COUNT(DISTINCT CASE WHEN success THEN event_id END)
+        datatype: Integer
+      - name: follow_up_count
+        expression:
+          sql: COUNT(DISTINCT CASE WHEN follow_up THEN event_id END)
+        datatype: Integer
+      - name: unique_contributor_count
+        expression:
+          sql: COUNT(DISTINCT contributor_id)
+        datatype: Integer
+
+  - name: content_discovery_events
+    source: datacents.content.content_discovery_events
+    primary_key:
+      - event_id
+    description: Content discovery actions and outcomes.
+    fields:
+      - name: event_id
+        expression:
+          sql: event_id
+        datatype: String
+      - name: contributor_id
+        expression:
+          sql: contributor_id
+        datatype: String
+      - name: timestamp
+        expression:
+          sql: timestamp
+        datatype: DateTimeTz
+      - name: discovery_method
+        expression:
+          sql: discovery_method
+        datatype: String
+      - name: platform
+        expression:
+          sql: platform
+        datatype: String
+      - name: resulted_in_playback
+        expression:
+          sql: resulted_in_playback
+        datatype: Boolean
+      - name: time_to_decision_seconds
+        expression:
+          sql: time_to_decision_seconds
+        datatype: Integer
+    metrics:
+      - name: discovery_count
+        expression:
+          sql: COUNT(event_id)
+        datatype: Integer
+      - name: playback_count
+        expression:
+          sql: COUNT(DISTINCT CASE WHEN resulted_in_playback THEN event_id END)
+        datatype: Integer
+      - name: average_time_to_decision_seconds
+        expression:
+          sql: AVG(time_to_decision_seconds)
+        datatype: Float
+
+relationships: []
+metrics: []

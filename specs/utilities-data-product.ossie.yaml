@@ -1,0 +1,211 @@
+version: 0.3.0.dev0
+name: utilities_data_product
+description: Anonymized residential and commercial electricity and water usage readings.
+ai_context:
+  instructions: Use this model for privacy-preserving energy and water analytics. Do not attempt to infer exact addresses or personal identities.
+  synonyms:
+    - utilities
+    - energy usage
+    - water usage
+    - consumption
+
+datasets:
+  - name: electric_usage_events
+    source: datacents.utilities.electric_usage_events
+    primary_key:
+      - event_id
+    description: Electric meter readings and grid or solar flow measurements.
+    ai_context:
+      synonyms:
+        - electricity
+        - power
+        - solar
+    fields:
+      - name: event_id
+        expression:
+          sql: event_id
+        datatype: String
+      - name: contributor_id
+        expression:
+          sql: contributor_id
+        datatype: String
+      - name: timestamp
+        expression:
+          sql: timestamp
+        datatype: DateTimeTz
+      - name: reading_type
+        expression:
+          sql: reading_type
+        datatype: String
+      - name: power_w
+        expression:
+          sql: power_w
+        datatype: Float
+      - name: energy_kwh
+        expression:
+          sql: energy_kwh
+        datatype: Float
+      - name: voltage_v
+        expression:
+          sql: voltage_v
+        datatype: Float
+      - name: current_a
+        expression:
+          sql: current_a
+        datatype: Float
+      - name: power_factor
+        expression:
+          sql: power_factor
+        datatype: Float
+      - name: grid_import_kwh
+        expression:
+          sql: grid_import_kwh
+        datatype: Float
+      - name: grid_export_kwh
+        expression:
+          sql: grid_export_kwh
+        datatype: Float
+      - name: solar_production_kwh
+        expression:
+          sql: solar_production_kwh
+        datatype: Float
+      - name: battery_charge_kwh
+        expression:
+          sql: battery_charge_kwh
+        datatype: Float
+      - name: country
+        expression:
+          sql: country
+        datatype: String
+      - name: state_province
+        expression:
+          sql: state_province
+        datatype: String
+      - name: postal_code_prefix
+        expression:
+          sql: postal_code_prefix
+        datatype: String
+      - name: timezone
+        expression:
+          sql: timezone
+        datatype: String
+      - name: device_type
+        expression:
+          sql: device_type
+        datatype: String
+      - name: manufacturer
+        expression:
+          sql: manufacturer
+        datatype: String
+    metrics:
+      - name: reading_count
+        expression:
+          sql: COUNT(event_id)
+        datatype: Integer
+      - name: total_energy_kwh
+        expression:
+          sql: SUM(energy_kwh)
+        datatype: Decimal
+      - name: average_power_w
+        expression:
+          sql: AVG(power_w)
+        datatype: Float
+      - name: total_grid_import_kwh
+        expression:
+          sql: SUM(grid_import_kwh)
+        datatype: Decimal
+      - name: total_grid_export_kwh
+        expression:
+          sql: SUM(grid_export_kwh)
+        datatype: Decimal
+      - name: total_solar_production_kwh
+        expression:
+          sql: SUM(solar_production_kwh)
+        datatype: Decimal
+      - name: unique_contributor_count
+        expression:
+          sql: COUNT(DISTINCT contributor_id)
+        datatype: Integer
+
+  - name: water_usage_events
+    source: datacents.utilities.water_usage_events
+    primary_key:
+      - event_id
+    description: Water flow and volume readings.
+    ai_context:
+      synonyms:
+        - water consumption
+        - flow
+    fields:
+      - name: event_id
+        expression:
+          sql: event_id
+        datatype: String
+      - name: contributor_id
+        expression:
+          sql: contributor_id
+        datatype: String
+      - name: timestamp
+        expression:
+          sql: timestamp
+        datatype: DateTimeTz
+      - name: reading_type
+        expression:
+          sql: reading_type
+        datatype: String
+      - name: flow_rate_lpm
+        expression:
+          sql: flow_rate_lpm
+        datatype: Float
+      - name: volume_liters
+        expression:
+          sql: volume_liters
+        datatype: Float
+      - name: country
+        expression:
+          sql: country
+        datatype: String
+      - name: state_province
+        expression:
+          sql: state_province
+        datatype: String
+      - name: postal_code_prefix
+        expression:
+          sql: postal_code_prefix
+        datatype: String
+      - name: timezone
+        expression:
+          sql: timezone
+        datatype: String
+      - name: device_type
+        expression:
+          sql: device_type
+        datatype: String
+      - name: manufacturer
+        expression:
+          sql: manufacturer
+        datatype: String
+      - name: fixture_type
+        expression:
+          sql: fixture_type
+        datatype: String
+    metrics:
+      - name: reading_count
+        expression:
+          sql: COUNT(event_id)
+        datatype: Integer
+      - name: total_volume_liters
+        expression:
+          sql: SUM(volume_liters)
+        datatype: Decimal
+      - name: average_flow_rate_lpm
+        expression:
+          sql: AVG(flow_rate_lpm)
+        datatype: Float
+      - name: unique_contributor_count
+        expression:
+          sql: COUNT(DISTINCT contributor_id)
+        datatype: Integer
+
+relationships: []
+metrics: []
