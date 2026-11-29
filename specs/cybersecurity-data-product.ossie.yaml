@@ -1,0 +1,337 @@
+version: 0.3.0.dev0
+name: cybersecurity_data_product
+description: Anonymized residential and small-business network security events.
+ai_context:
+  instructions: Use this model for defensive cybersecurity analysis. Never infer or expose personally identifiable information.
+  synonyms:
+    - cybersecurity
+    - threat intelligence
+    - security events
+
+datasets:
+  - name: network_security_events
+    source: datacents.cybersecurity.network_security_events
+    primary_key:
+      - event_id
+    description: Network security detections and response actions.
+    ai_context:
+      synonyms:
+        - network attacks
+        - intrusion events
+    fields:
+      - name: event_id
+        expression:
+          sql: event_id
+        datatype: String
+      - name: contributor_id
+        expression:
+          sql: contributor_id
+        datatype: String
+      - name: timestamp
+        expression:
+          sql: timestamp
+        datatype: DateTimeTz
+      - name: event_type
+        expression:
+          sql: event_type
+        datatype: String
+      - name: severity
+        expression:
+          sql: severity
+        datatype: String
+      - name: source_ip_prefix
+        expression:
+          sql: source_ip_prefix
+        datatype: String
+      - name: source_country
+        expression:
+          sql: source_country
+        datatype: String
+      - name: source_asn
+        expression:
+          sql: source_asn
+        datatype: Integer
+      - name: source_is_internal
+        expression:
+          sql: source_is_internal
+        datatype: Boolean
+      - name: source_device_type
+        expression:
+          sql: source_device_type
+        datatype: String
+      - name: destination_ip_prefix
+        expression:
+          sql: destination_ip_prefix
+        datatype: String
+      - name: destination_port
+        expression:
+          sql: destination_port
+        datatype: Integer
+      - name: destination_protocol
+        expression:
+          sql: destination_protocol
+        datatype: String
+      - name: destination_service
+        expression:
+          sql: destination_service
+        datatype: String
+      - name: attack_signature_id
+        expression:
+          sql: attack_signature_id
+        datatype: String
+      - name: attack_category
+        expression:
+          sql: attack_category
+        datatype: String
+      - name: packet_count
+        expression:
+          sql: packet_count
+        datatype: Integer
+      - name: byte_count
+        expression:
+          sql: byte_count
+        datatype: Integer
+      - name: detection_method
+        expression:
+          sql: detection_method
+        datatype: String
+      - name: detector
+        expression:
+          sql: detector
+        datatype: String
+      - name: confidence_score
+        expression:
+          sql: confidence_score
+        datatype: Float
+      - name: action_taken
+        expression:
+          sql: action_taken
+        datatype: String
+      - name: network_type
+        expression:
+          sql: network_type
+        datatype: String
+    metrics:
+      - name: event_count
+        expression:
+          sql: COUNT(event_id)
+        datatype: Integer
+      - name: packet_volume
+        expression:
+          sql: SUM(packet_count)
+        datatype: Integer
+      - name: byte_volume
+        expression:
+          sql: SUM(byte_count)
+        datatype: Integer
+      - name: average_confidence
+        expression:
+          sql: AVG(confidence_score)
+        datatype: Float
+
+  - name: iot_device_security_events
+    source: datacents.cybersecurity.iot_device_security_events
+    primary_key:
+      - event_id
+    description: Security events associated with IoT devices.
+    fields:
+      - name: event_id
+        expression:
+          sql: event_id
+        datatype: String
+      - name: contributor_id
+        expression:
+          sql: contributor_id
+        datatype: String
+      - name: timestamp
+        expression:
+          sql: timestamp
+        datatype: DateTimeTz
+      - name: event_type
+        expression:
+          sql: event_type
+        datatype: String
+      - name: device_category
+        expression:
+          sql: device_category
+        datatype: String
+      - name: model_category
+        expression:
+          sql: model_category
+        datatype: String
+      - name: vulnerability_type
+        expression:
+          sql: vulnerability_type
+        datatype: String
+      - name: cve_id
+        expression:
+          sql: cve_id
+        datatype: String
+      - name: cvss_score
+        expression:
+          sql: cvss_score
+        datatype: Float
+      - name: exploited
+        expression:
+          sql: exploited
+        datatype: Boolean
+      - name: anomaly_type
+        expression:
+          sql: anomaly_type
+        datatype: String
+      - name: baseline_deviation_score
+        expression:
+          sql: baseline_deviation_score
+        datatype: Float
+      - name: data_volume_mb
+        expression:
+          sql: data_volume_mb
+        datatype: Float
+    metrics:
+      - name: event_count
+        expression:
+          sql: COUNT(event_id)
+        datatype: Integer
+      - name: average_cvss_score
+        expression:
+          sql: AVG(cvss_score)
+        datatype: Float
+      - name: exploited_event_count
+        expression:
+          sql: COUNT(DISTINCT CASE WHEN exploited THEN event_id END)
+        datatype: Integer
+
+  - name: authentication_events
+    source: datacents.cybersecurity.authentication_events
+    primary_key:
+      - event_id
+    description: Authentication attempts and access-control outcomes.
+    fields:
+      - name: event_id
+        expression:
+          sql: event_id
+        datatype: String
+      - name: contributor_id
+        expression:
+          sql: contributor_id
+        datatype: String
+      - name: timestamp
+        expression:
+          sql: timestamp
+        datatype: DateTimeTz
+      - name: event_type
+        expression:
+          sql: event_type
+        datatype: String
+      - name: access_method
+        expression:
+          sql: access_method
+        datatype: String
+      - name: device_type
+        expression:
+          sql: device_type
+        datatype: String
+      - name: auth_type
+        expression:
+          sql: auth_type
+        datatype: String
+      - name: attempt_count
+        expression:
+          sql: attempt_count
+        datatype: Integer
+      - name: success
+        expression:
+          sql: success
+        datatype: Boolean
+      - name: lockout_triggered
+        expression:
+          sql: lockout_triggered
+        datatype: Boolean
+    metrics:
+      - name: event_count
+        expression:
+          sql: COUNT(event_id)
+        datatype: Integer
+      - name: total_attempts
+        expression:
+          sql: SUM(attempt_count)
+        datatype: Integer
+      - name: successful_attempt_count
+        expression:
+          sql: COUNT(DISTINCT CASE WHEN success THEN event_id END)
+        datatype: Integer
+
+  - name: malware_threat_events
+    source: datacents.cybersecurity.malware_threat_events
+    primary_key:
+      - event_id
+    description: Malware detections and threat-intelligence indicators.
+    fields:
+      - name: event_id
+        expression:
+          sql: event_id
+        datatype: String
+      - name: contributor_id
+        expression:
+          sql: contributor_id
+        datatype: String
+      - name: timestamp
+        expression:
+          sql: timestamp
+        datatype: DateTimeTz
+      - name: threat_type
+        expression:
+          sql: threat_type
+        datatype: String
+      - name: detection_source
+        expression:
+          sql: detection_source
+        datatype: String
+      - name: malware_family
+        expression:
+          sql: malware_family
+        datatype: String
+      - name: url_category
+        expression:
+          sql: url_category
+        datatype: String
+      - name: devices_affected
+        expression:
+          sql: devices_affected
+        datatype: Integer
+      - name: data_encrypted
+        expression:
+          sql: data_encrypted
+        datatype: Boolean
+      - name: data_exfiltrated
+        expression:
+          sql: data_exfiltrated
+        datatype: Boolean
+      - name: service_disrupted
+        expression:
+          sql: service_disrupted
+        datatype: Boolean
+      - name: remediation_successful
+        expression:
+          sql: remediation_successful
+        datatype: Boolean
+      - name: time_to_remediation_minutes
+        expression:
+          sql: time_to_remediation_minutes
+        datatype: Integer
+    metrics:
+      - name: event_count
+        expression:
+          sql: COUNT(event_id)
+        datatype: Integer
+      - name: devices_affected_total
+        expression:
+          sql: SUM(devices_affected)
+        datatype: Integer
+      - name: average_remediation_time
+        expression:
+          sql: AVG(time_to_remediation_minutes)
+        datatype: Float
+
+relationships: []
+metrics: []

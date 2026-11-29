@@ -1,0 +1,96 @@
+name: Publish Python distribution to PyPI
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify distributions
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install build tools
+        run: python -m pip install --upgrade build twine
+      - name: Detect a new project version
+        id: version
+        run: |
+          python - <<'PY'
+          import os
+          import subprocess
+          import tomllib
+          from pathlib import Path
+          from packaging.version import Version
+
+          current = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          parent = subprocess.run(
+              ["git", "rev-parse", "--verify", "HEAD^"],
+              capture_output=True,
+              text=True,
+          )
+          if parent.returncode:
+              raise SystemExit(f"Cannot identify previous commit: {parent.stderr}")
+
+          previous_file_exists = subprocess.run(
+              ["git", "cat-file", "-e", "HEAD^:pyproject.toml"],
+              capture_output=True,
+          )
+          if previous_file_exists.returncode:
+              publish = True
+          else:
+              previous_file = subprocess.check_output(
+                  ["git", "show", "HEAD^:pyproject.toml"], text=True
+              )
+              previous = tomllib.loads(previous_file)["project"]["version"]
+              publish = Version(current) > Version(previous)
+
+              if Version(current) < Version(previous):
+                  raise SystemExit(
+                      f"Project version cannot decrease from {previous} to {current}"
+                  )
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"publish={str(publish).lower()}\n")
+          PY
+      - name: Run tests
+        run: PYTHONPATH=src python -m unittest discover -s tests
+      - name: Build wheel and source distribution
+        run: python -m build
+      - name: Check distribution metadata
+        run: python -m twine check --strict dist/*
+      - name: Store distribution files
+        uses: actions/upload-artifact@v5
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish:
+    name: Publish distribution to PyPI
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/py-datacents/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distribution files
+        uses: actions/download-artifact@v6
+        with:
+          name: python-package-distributions
+          path: dist/
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
