@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py-datacents"
+version = "0.1.0"
+description = "A library for Home Assistant to help people make money from their data."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+    { name = "Derek Stearns" },
+]
+keywords = ["home-assistant", "snowflake", "snowpipe-streaming", "circle", "usdc"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "circle-developer-controlled-wallets>=9.6,<10",
+    "snowpipe-streaming>=1.8,<2",
+]
+
+[project.urls]
+Homepage = "https://github.com/djstearns/py-datacents"
+Repository = "https://github.com/djstearns/py-datacents"
+Issues = "https://github.com/djstearns/py-datacents/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
