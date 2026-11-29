@@ -334,6 +334,33 @@ DATASETS: dict[str, Dataset] = {
         },
         ("event_id", "contributor_id", "timestamp", "threat_type", "detection_source"),
     ),
+    "weather.weather_sensor_readings": _dataset(
+        "weather",
+        "weather_sensor_readings",
+        1000,
+        {
+            "event_id": "EVENT_ID",
+            "contributor_id": "CONTRIBUTOR_ID",
+            "event_timestamp": "EVENT_TIMESTAMP",
+            "sensor_id": "SENSOR_ID",
+            "measurement_type": "MEASUREMENT_TYPE",
+            "value_number": "VALUE_NUMBER",
+            "value_text": "VALUE_TEXT",
+            "unit": "UNIT",
+            "location.country": "COUNTRY",
+            "location.state_province": "STATE_PROVINCE",
+            "location.postal_code_prefix": "POSTAL_CODE_PREFIX",
+            "location.timezone": "TIMEZONE",
+        },
+        (
+            "event_id",
+            "contributor_id",
+            "event_timestamp",
+            "sensor_id",
+            "measurement_type",
+            "unit",
+        ),
+    ),
 }
 
 
@@ -423,7 +450,7 @@ def _flatten(
                 f"field {current_path!r} is not defined by the "
                 "data-product specification"
             )
-        if current_path == "timestamp":
+        if current_path in {"timestamp", "event_timestamp"}:
             parsed, value = _parse_timestamp(value)
             if dataset.product == "cybersecurity":
                 parsed = (parsed + timedelta(seconds=30)).replace(
@@ -454,7 +481,10 @@ def _validate_event(dataset_name: str, event: Mapping[str, Any]) -> dict[str, An
     if not isinstance(contributor_id, str) or not contributor_id.strip():
         raise EventValidationError("contributor_id must be a non-empty hashed ID")
 
-    parsed_timestamp, _ = _parse_timestamp(_get_path(event, "timestamp"))
+    timestamp_path = (
+        "event_timestamp" if dataset_name == "weather.weather_sensor_readings" else "timestamp"
+    )
+    parsed_timestamp, _ = _parse_timestamp(_get_path(event, timestamp_path))
     if dataset.product == "utilities":
         now = datetime.now(timezone.utc)
         try:
@@ -492,6 +522,49 @@ def _validate_event(dataset_name: str, event: Mapping[str, Any]) -> dict[str, An
             "cumulative",
         }:
             raise EventValidationError("reading_type must be instantaneous or cumulative")
+    elif dataset_name == "weather.weather_sensor_readings":
+        measurement_type = _get_path(event, "measurement_type")
+        units = {
+            "temperature": "C",
+            "dew_point": "C",
+            "humidity": "%",
+            "pressure": "hPa",
+            "wind_speed": "m/s",
+            "wind_gust": "m/s",
+            "precipitation": "mm",
+            "uv_index": "index",
+            "visibility": "km",
+            "condition": "condition",
+        }
+        if not isinstance(measurement_type, str) or measurement_type not in units:
+            raise EventValidationError("measurement_type is not supported")
+        if _get_path(event, "unit") != units[measurement_type]:
+            raise EventValidationError(
+                f"unit for {measurement_type} must be {units[measurement_type]!r}"
+            )
+        value_number = _get_path(event, "value_number")
+        value_text = _get_path(event, "value_text")
+        if measurement_type == "condition":
+            if value_number is not None or not isinstance(value_text, str) or not value_text:
+                raise EventValidationError(
+                    "condition readings require value_text and null value_number"
+                )
+        else:
+            if value_text is not None:
+                raise EventValidationError(
+                    "numeric readings require null value_text"
+                )
+            _number(value_number, "value_number")
+        sensor_id = _get_path(event, "sensor_id")
+        if not isinstance(sensor_id, str) or not sensor_id.strip():
+            raise EventValidationError("sensor_id must be a non-empty pseudonymous ID")
+        postal_prefix = _get_path(event, "location.postal_code_prefix")
+        if postal_prefix is not None and (
+            not isinstance(postal_prefix, str) or len(postal_prefix) > 3
+        ):
+            raise EventValidationError(
+                "postal_code_prefix must contain at most the first three characters"
+            )
 
     if dataset_name == "content.media_playback_events":
         event_type = _get_path(event, "event_type")

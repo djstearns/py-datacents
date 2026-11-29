@@ -30,6 +30,7 @@ publisher = SnowpipeStreamingPublisher(
             "utilities": "UTILITIES",
             "content": "CONTENT",
             "cybersecurity": "CYBERSECURITY",
+            "weather": "WEATHER",
         },
         properties={
             "account": "your_account",
@@ -80,6 +81,7 @@ Supported dataset identifiers and maximum batch sizes are:
 | `cybersecurity.iot_device_security_events` | 500 |
 | `cybersecurity.authentication_events` | 500 |
 | `cybersecurity.malware_threat_events` | 500 |
+| `weather.weather_sensor_readings` | 1000 |
 
 Nested event fields are flattened to the columns described by the data-product
 specifications. Each batch call waits for Snowflake's durable acknowledgement;

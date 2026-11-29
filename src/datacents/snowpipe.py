@@ -30,6 +30,8 @@ class SnowpipeConfig:
             if product not in self.schemas:
                 raise ValueError(f"schemas must define a Snowflake schema for {product}")
             _validate_identifier(self.schemas[product], f"{product} schema")
+        if "weather" in self.schemas:
+            _validate_identifier(self.schemas["weather"], "weather schema")
         if self.table_names is not None:
             unknown_tables = set(self.table_names) - set(DATASETS)
             if unknown_tables:
@@ -109,7 +111,11 @@ class SnowpipeStreamingPublisher:
         if existing is not None:
             return existing
 
-        schema_name = self._config.schemas[dataset.product]
+        schema_name = self._config.schemas.get(dataset.product)
+        if schema_name is None:
+            raise ValueError(
+                f"schemas must define a Snowflake schema for {dataset.product}"
+            )
         table_name = (
             self._config.table_names.get(dataset_name, dataset.table)
             if self._config.table_names is not None
